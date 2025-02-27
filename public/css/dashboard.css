@@ -1,1 +1,335 @@
+:root {
+    --bg-color: #f8f9fa;
+    --text-color: #212529;
+    --sidebar-bg: #343a40;
+    --sidebar-text: #fff;
+    --sidebar-hover: #495057;
+    --card-bg: #fff;
+    --card-border: #dee2e6;
+    --button-bg: #007bff;
+    --button-text: #ffffff;
+    --button-hover: #0056b3;
+}
 
+[data-theme="dark"] {
+    --bg-color: #212529;
+    --text-color: #f8f9fa;
+    --sidebar-bg: #1a1d20;
+    --sidebar-text: #adb5bd;
+    --sidebar-hover: #2c3034;
+    --card-bg: #2c3034;
+    --card-border: #495057;
+    --button-bg: #0056b3;
+    --button-text: #ffffff;
+    --button-hover: #003d82;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    transition: all 0.3s ease;
+}
+
+.sidebar {
+    background-color: var(--sidebar-bg);
+    min-height: 100vh;
+    color: var(--sidebar-text);
+    padding-top: 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 250px;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1000;
+}
+
+.main-content {
+    margin-left: 250px;
+    padding: 20px;
+    max-width: calc(100% - 250px);
+    overflow-x: hidden;
+}
+
+.grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 10px;
+}
+
+.tool-button {
+    height: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.75em;
+    font-weight: 400;
+    transition: all 0.3s ease;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    overflow: hidden;
+    word-wrap: break-word;
+}
+
+.tool-button:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+}
+
+.tool-button i {
+    font-size: 1.5rem;
+    margin-bottom: 5px;
+}
+
+.tool-button .label {
+    max-height: 3.2em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-family: 'Arial', sans-serif;
+}
+
+.server-icon-active {
+    color: #28a745;
+}
+
+.server-icon-standby {
+    color: #dc3545;
+}
+
+.theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 25px;
+}
+
+.theme-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #2196F3;
+}
+
+input:checked + .slider:before {
+    transform: translateX(15px);
+}
+
+.command-label {
+    font-weight: bold;
+    margin-bottom: 5px;
+    font-size: 1.1em;
+    color: var(--text-color);
+}
+
+.server-response {
+    font-style: italic;
+    margin-bottom: 5px;
+    color: var(--text-color);
+    opacity: 0.8;
+}
+
+#logs-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.server-log-box {
+    flex: 1 1 calc(50% - 10px);
+    max-width: calc(50% - 10px);
+    border: 1px solid var(--card-border);
+    border-radius: 5px;
+    padding: 10px;
+    background-color: var(--card-bg);
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    height: 400px;
+}
+
+.server-log-box h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 5px;
+    background-color: var(--sidebar-bg);
+    color: var(--sidebar-text);
+    border-radius: 3px;
+}
+
+.log-content {
+    flex-grow: 1;
+    overflow-y: auto;
+    background-color: var(--bg-color);
+    padding: 10px;
+    border-radius: 5px;
+    font-family: monospace;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 0.9em;
+    line-height: 1.5;
+    max-height: 300px;
+}
+
+.log-content .error { color: #ff4444; }
+.log-content .warning { color: #ffbb33; }
+.log-content .info { color: #33b5e5; }
+
+.new-log-entry {
+    background-color: rgba(255, 255, 0, 0.2);
+    animation: fadeHighlight 2s forwards;
+}
+
+@keyframes fadeHighlight {
+    from { background-color: rgba(255, 255, 0, 0.2); }
+    to { background-color: transparent; }
+}
+
+.refresh-controls {
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.refresh-controls input {
+    width: 60px;
+    padding: 5px;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+}
+
+.control-btn, .toggle-log-btn {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    background-color: var(--button-bg);
+    color: var(--button-text);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.control-btn:hover, .toggle-log-btn:hover {
+    background-color: var(--button-hover);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.control-btn:active, .toggle-log-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.toggle-log-btn i {
+    font-size: 1em;
+}
+
+@media (max-width: 1200px) {
+    .tool-button {
+        height: 70px;
+        font-size: 0.75rem;
+    }
+    .tool-button i {
+        font-size: 1.3rem;
+    }
+}
+
+@media (max-width: 992px) {
+    .tool-button {
+        height: 65px;
+        font-size: 0.7rem;
+    }
+    .tool-button i {
+        font-size: 1.2rem;
+    }
+    .grid-container {
+        grid-template-columns: repeat(5, 1fr);
+    }
+    .server-log-box {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 200px;
+    }
+    .main-content {
+        margin-left: 200px;
+        max-width: calc(100% - 200px);
+    }
+    .grid-container {
+        grid-template-columns: repeat(4, 1fr);
+    }
+    .tool-button {
+        height: 60px;
+        font-size: 0.65rem;
+    }
+    .tool-button i {
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .sidebar {
+        width: 180px;
+    }
+    .main-content {
+        margin-left: 180px;
+        max-width: calc(100% - 180px);
+    }
+    .grid-container {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .tool-button {
+        height: 55px;
+        font-size: 0.6rem;
+    }
+    .tool-button i {
+        font-size: 1rem;
+    }
+}
