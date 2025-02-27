@@ -1,7 +1,7 @@
 <?php
 // Databázová konfigurace
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'ime1	_monitoring');
+define('DB_NAME', 'ime1_monitoring');
 define('DB_USER', 'abc_user');
 define('DB_PASS', 'hesloveslo');
 
