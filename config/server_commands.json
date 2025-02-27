@@ -1,0 +1,691 @@
+{
+  "server408": {
+    "host": "server408.Domena.com",
+    "port": 1111,
+    "status": "standby",
+    "default": false,
+    "portal_info": {
+      "cmd_id": 24,
+      "label": "Show Portal Info"
+    },
+    "filereg_info": {
+      "cmd_id": 25,
+      "label": "Show Filereg Info"
+    },
+    "buttons": [
+      {
+        "label": "ITO LOG",
+        "icon": "fas fa-exclamation-circle",
+        "cmd_id": 1,
+        "class": "btn-danger"
+      },
+      {
+        "label": "EAL information",
+        "icon": "fas fa-info-circle",
+        "cmd_id": 2,
+        "class": "btn-info"
+      },
+      {
+        "label": "EAL minor",
+        "icon": "fas fa-exclamation-triangle",
+        "cmd_id": 3,
+        "class": "btn-warning"
+      },
+      {
+        "label": "EAL major",
+        "icon": "fas fa-radiation",
+        "cmd_id": 4,
+        "class": "btn-danger"
+      },
+      {
+        "label": "EAL critical",
+        "icon": "fas fa-skull-crossbones",
+        "cmd_id": 5,
+        "class": "btn-dark"
+      },
+      {
+        "label": "EAL last lines",
+        "icon": "fas fa-stream",
+        "cmd_id": 6,
+        "class": "btn-secondary"
+      },
+      {
+        "label": "Check Collection",
+        "icon": "fa-solid fa-download",
+        "cmd_id": 7,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Check Pending",
+        "icon": "fas fa-hourglass-half",
+        "cmd_id": 8,
+        "class": "btn-warning"
+      },
+      {
+        "label": "DCS plan stat",
+        "icon": "fas fa-chart-line",
+        "cmd_id": 9,
+        "class": "btn-success"
+      },
+      {
+        "label": "CGI Status",
+        "icon": "fas fa-cogs",
+        "cmd_id": 10,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Disc Status",
+        "icon": "fas fa-hdd",
+        "cmd_id": 11,
+        "class": "btn-warning"
+      },
+      {
+        "label": "ImE disk usage",
+        "icon": "fas fa-database",
+        "cmd_id": 12,
+        "class": "btn-info"
+      },
+      {
+        "label": "CGI linux processes",
+        "icon": "fab fa-linux",
+        "cmd_id": 13,
+        "class": "btn-secondary"
+      },
+      {
+        "label": "Files in jobs dir",
+        "icon": "fas fa-folder-open",
+        "cmd_id": 14,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Print Files in jobs ITO",
+        "icon": "fa-solid fa-folder-tree",
+        "cmd_id": 15,
+        "class": "btn-danger"
+      },
+      {
+        "label": "Audit statistic log",
+        "icon": "fas fa-clipboard-list",
+        "cmd_id": 16,
+        "class": "btn-info"
+      },
+      {
+        "label": "Data Files Reports",
+        "icon": "fas fa-file-alt",
+        "cmd_id": 17,
+        "class": "btn-success"
+      },
+      {
+        "label": "Monitoring files in directories",
+        "icon": "fas fa-search",
+        "cmd_id": 18,
+        "class": "btn-primary"
+      },
+      {
+        "label": "ImE backup",
+        "icon": "fas fa-save",
+        "cmd_id": 19,
+        "class": "btn-secondary"
+      },
+      {
+        "label": "ZC1 Roam Selection",
+        "icon": "fas fa-globe-europe",
+        "cmd_id": 20,
+        "class": "btn-info"
+      },
+      {
+        "label": "ZC1 Roam Generating",
+        "icon": "fas fa-file-export",
+        "cmd_id": 21,
+        "class": "btn-success"
+      },
+      {
+        "label": "KS1 Roam Selection",
+        "icon": "fas fa-globe-europe",
+        "cmd_id": 22,
+        "class": "btn-info"
+      },
+      {
+        "label": "KS1 Roam Generating",
+        "icon": "fas fa-file-export",
+        "cmd_id": 23,
+        "class": "btn-success"
+      }
+    ]
+  },
+  "server407": {
+    "host": "server407.Domena.com",
+    "port": 1111,
+    "status": "active",
+    "default": false,
+    "portal_info": {
+      "cmd_id": 24,
+      "label": "Show Portal Info"
+    },
+    "filereg_info": {
+      "cmd_id": 25,
+      "label": "Show Filereg Info"
+    },
+    "buttons": [
+      {
+        "label": "ITO LOG",
+        "icon": "fas fa-exclamation-circle",
+        "cmd_id": 1,
+        "class": "btn-danger"
+      },
+      {
+        "label": "EAL information",
+        "icon": "fas fa-info-circle",
+        "cmd_id": 2,
+        "class": "btn-info"
+      },
+      {
+        "label": "EAL minor",
+        "icon": "fas fa-exclamation-triangle",
+        "cmd_id": 3,
+        "class": "btn-warning"
+      },
+      {
+        "label": "EAL major",
+        "icon": "fas fa-radiation",
+        "cmd_id": 4,
+        "class": "btn-danger"
+      },
+      {
+        "label": "EAL critical",
+        "icon": "fas fa-skull-crossbones",
+        "cmd_id": 5,
+        "class": "btn-dark"
+      },
+      {
+        "label": "EAL last lines",
+        "icon": "fas fa-stream",
+        "cmd_id": 6,
+        "class": "btn-secondary"
+      },
+      {
+        "label": "Check Collection",
+        "icon": "fa-solid fa-download",
+        "cmd_id": 7,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Check Pending",
+        "icon": "fas fa-hourglass-half",
+        "cmd_id": 8,
+        "class": "btn-warning"
+      },
+      {
+        "label": "DCS plan stat",
+        "icon": "fas fa-chart-line",
+        "cmd_id": 9,
+        "class": "btn-success"
+      },
+      {
+        "label": "CGI Status",
+        "icon": "fas fa-cogs",
+        "cmd_id": 10,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Disc Status",
+        "icon": "fas fa-hdd",
+        "cmd_id": 11,
+        "class": "btn-warning"
+      },
+      {
+        "label": "ImE disk usage",
+        "icon": "fas fa-database",
+        "cmd_id": 12,
+        "class": "btn-info"
+      },
+      {
+        "label": "CGI linux processes",
+        "icon": "fab fa-linux",
+        "cmd_id": 13,
+        "class": "btn-secondary"
+      },
+      {
+        "label": "Files in jobs dir",
+        "icon": "fas fa-folder-open",
+        "cmd_id": 14,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Print Files in jobs ITO",
+        "icon": "fa-solid fa-folder-tree",
+        "cmd_id": 15,
+        "class": "btn-danger"
+      },
+      {
+        "label": "Audit statistic log",
+        "icon": "fas fa-clipboard-list",
+        "cmd_id": 16,
+        "class": "btn-info"
+      },
+      {
+        "label": "Data Files Reports",
+        "icon": "fas fa-file-alt",
+        "cmd_id": 17,
+        "class": "btn-success"
+      },
+      {
+        "label": "Monitoring files in directories",
+        "icon": "fas fa-search",
+        "cmd_id": 18,
+        "class": "btn-primary"
+      },
+      {
+        "label": "ImE backup",
+        "icon": "fas fa-save",
+        "cmd_id": 19,
+        "class": "btn-secondary"
+      },
+      {
+        "label": "ZC1 Roam Selection",
+        "icon": "fas fa-globe-europe",
+        "cmd_id": 20,
+        "class": "btn-info"
+      },
+      {
+        "label": "ZC1 Roam Generating",
+        "icon": "fas fa-file-export",
+        "cmd_id": 21,
+        "class": "btn-success"
+      },
+      {
+        "label": "KS1 Roam Selection",
+        "icon": "fas fa-globe-europe",
+        "cmd_id": 22,
+        "class": "btn-info"
+      },
+      {
+        "label": "KS1 Roam Generating",
+        "icon": "fas fa-file-export",
+        "cmd_id": 23,
+        "class": "btn-success"
+      }
+    ]
+  },
+  "server406": {
+    "host": "server406.Domena.com",
+    "port": 1111,
+    "status": "active",
+    "default": false,
+    "portal_info": {
+      "cmd_id": 22,
+      "label": "Show Portal Info"
+    },
+    "filereg_info": {
+      "cmd_id": 23,
+      "label": "Show Filereg Info"
+    },
+    "buttons": [
+      {
+        "label": "ITO LOG",
+        "icon": "fas fa-exclamation-circle",
+        "cmd_id": 1,
+        "class": "btn-danger"
+      },
+      {
+        "label": "EAL information",
+        "icon": "fas fa-info-circle",
+        "cmd_id": 2,
+        "class": "btn-info"
+      },
+      {
+        "label": "EAL minor",
+        "icon": "fas fa-exclamation-triangle",
+        "cmd_id": 3,
+        "class": "btn-warning"
+      },
+      {
+        "label": "EAL major",
+        "icon": "fas fa-radiation",
+        "cmd_id": 4,
+        "class": "btn-danger"
+      },
+      {
+        "label": "EAL critical",
+        "icon": "fas fa-skull-crossbones",
+        "cmd_id": 5,
+        "class": "btn-dark"
+      },
+      {
+        "label": "EAL last lines",
+        "icon": "fas fa-stream",
+        "cmd_id": 6,
+        "class": "btn-secondary"
+      },
+      {
+        "label": "Check Collection",
+        "icon": "fa-solid fa-download",
+        "cmd_id": 7,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Check Collection NE",
+        "icon": "fas fa-network-wired",
+        "cmd_id": 8,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Check Pending",
+        "icon": "fas fa-hourglass-half",
+        "cmd_id": 9,
+        "class": "btn-warning"
+      },
+      {
+        "label": "Check Sequence Numbers",
+        "icon": "fa-solid fa-arrow-down-wide-short",
+        "cmd_id": 10,
+        "class": "btn-info"
+      },
+      {
+        "label": "DCS plan stat",
+        "icon": "fas fa-chart-line",
+        "cmd_id": 11,
+        "class": "btn-success"
+      },
+      {
+        "label": "CGI Status",
+        "icon": "fas fa-cogs",
+        "cmd_id": 12,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Disc Status",
+        "icon": "fas fa-hdd",
+        "cmd_id": 13,
+        "class": "btn-warning"
+      },
+      {
+        "label": "ImE disk usage",
+        "icon": "fas fa-database",
+        "cmd_id": 14,
+        "class": "btn-info"
+      },
+      {
+        "label": "CGI linux processes",
+        "icon": "fab fa-linux",
+        "cmd_id": 15,
+        "class": "btn-secondary"
+      },
+      {
+        "label": "Files in jobs dir",
+        "icon": "fas fa-folder-open",
+        "cmd_id": 16,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Print Files in jobs ITO",
+        "icon": "fa-solid fa-folder-tree",
+        "cmd_id": 17,
+        "class": "btn-danger"
+      },
+      {
+        "label": "Audit statistic log",
+        "icon": "fas fa-clipboard-list",
+        "cmd_id": 18,
+        "class": "btn-info"
+      },
+      {
+        "label": "Data Files Reports",
+        "icon": "fas fa-file-alt",
+        "cmd_id": 19,
+        "class": "btn-success"
+      },
+      {
+        "label": "Monitoring files in directories",
+        "icon": "fas fa-search",
+        "cmd_id": 20,
+        "class": "btn-primary"
+      },
+      {
+        "label": "ImE backup",
+        "icon": "fas fa-save",
+        "cmd_id": 21,
+        "class": "btn-secondary"
+      }
+    ]
+  },
+  "server405": {
+    "host": "server405.Domena.com",
+    "port": 1111,
+    "status": "standby",
+    "default": true,
+    "portal_info": {
+      "cmd_id": 22,
+      "label": "Show Portal Info"
+    },
+    "filereg_info": {
+      "cmd_id": 23,
+      "label": "Show Filereg Info"
+    },
+    "buttons": [
+      {
+        "label": "ITO LOG",
+        "icon": "fas fa-exclamation-circle",
+        "cmd_id": 1,
+        "class": "btn-danger"
+      },
+      {
+        "label": "EAL information",
+        "icon": "fas fa-info-circle",
+        "cmd_id": 2,
+        "class": "btn-info"
+      },
+      {
+        "label": "EAL minor",
+        "icon": "fas fa-exclamation-triangle",
+        "cmd_id": 3,
+        "class": "btn-warning"
+      },
+      {
+        "label": "EAL major",
+        "icon": "fas fa-radiation",
+        "cmd_id": 4,
+        "class": "btn-danger"
+      },
+      {
+        "label": "EAL critical",
+        "icon": "fas fa-skull-crossbones",
+        "cmd_id": 5,
+        "class": "btn-dark"
+      },
+      {
+        "label": "EAL last lines",
+        "icon": "fas fa-stream",
+        "cmd_id": 6,
+        "class": "btn-secondary"
+      },
+      {
+        "label": "Check Collection",
+        "icon": "fa-solid fa-download",
+        "cmd_id": 7,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Check Collection NE",
+        "icon": "fas fa-network-wired",
+        "cmd_id": 8,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Check Pending",
+        "icon": "fas fa-hourglass-half",
+        "cmd_id": 9,
+        "class": "btn-warning"
+      },
+      {
+        "label": "Check Sequence Numbers",
+        "icon": "fa-solid fa-arrow-down-wide-short",
+        "cmd_id": 10,
+        "class": "btn-info"
+      },
+      {
+        "label": "DCS plan stat",
+        "icon": "fas fa-chart-line",
+        "cmd_id": 11,
+        "class": "btn-success"
+      },
+      {
+        "label": "CGI Status",
+        "icon": "fas fa-cogs",
+        "cmd_id": 12,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Disc Status",
+        "icon": "fas fa-hdd",
+        "cmd_id": 13,
+        "class": "btn-warning"
+      },
+      {
+        "label": "ImE disk usage",
+        "icon": "fas fa-database",
+        "cmd_id": 14,
+        "class": "btn-info"
+      },
+      {
+        "label": "CGI linux processes",
+        "icon": "fab fa-linux",
+        "cmd_id": 15,
+        "class": "btn-secondary"
+      },
+      {
+        "label": "Files in jobs dir",
+        "icon": "fas fa-folder-open",
+        "cmd_id": 16,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Print Files in jobs ITO",
+        "icon": "fa-solid fa-folder-tree",
+        "cmd_id": 17,
+        "class": "btn-danger"
+      },
+      {
+        "label": "Audit statistic log",
+        "icon": "fas fa-clipboard-list",
+        "cmd_id": 18,
+        "class": "btn-info"
+      },
+      {
+        "label": "Data Files Reports",
+        "icon": "fas fa-file-alt",
+        "cmd_id": 19,
+        "class": "btn-success"
+      },
+      {
+        "label": "Monitoring files in directories",
+        "icon": "fas fa-search",
+        "cmd_id": 20,
+        "class": "btn-primary"
+      },
+      {
+        "label": "ImE backup",
+        "icon": "fas fa-save",
+        "cmd_id": 21,
+        "class": "btn-secondary"
+      }
+    ]
+  },
+  "server401 ZC1": {
+    "host": "server401.Domena.com",
+    "port": 1111,
+    "status": "active",
+    "default": false,
+    "portal_info": {
+      "cmd_id": 0,
+      "label": "NA"
+    },
+    "filereg_info": {
+      "cmd_id": 0,
+      "label": "NA"
+    },
+    "buttons": [
+      {
+        "label": "ITO LOG",
+        "icon": "fas fa-exclamation-circle",
+        "cmd_id": 1,
+        "class": "btn-danger"
+      },
+      {
+        "label": "Create backup log",
+        "icon": "fas fa-save",
+        "cmd_id": 2,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Copy backup to tapes",
+        "icon": "fa-solid fa-upload",
+        "cmd_id": 3,
+        "class": "btn-warning"
+      },
+      {
+        "label": "Spacemonitor log",
+        "icon": "fas fa-database",
+        "cmd_id": 4,
+        "class": "btn-info"
+      },
+      {
+        "label": "Disc status",
+        "icon": "fas fa-hdd",
+        "cmd_id": 5,
+        "class": "btn-warning"
+      },
+      {
+        "label": "Delete files from tapes",
+        "icon": "fa-solid fa-trash",
+        "cmd_id": 6,
+        "class": "btn-primary"
+      }
+    ]
+  },
+  "server401 KS1": {
+    "host": "server401.Domena.com",
+    "port": 2222,
+    "status": "active",
+    "default": false,
+    "portal_info": {
+      "cmd_id": 0,
+      "label": "NA"
+    },
+    "filereg_info": {
+      "cmd_id": 0,
+      "label": "NA"
+    },
+    "buttons": [
+      {
+        "label": "ITO LOG",
+        "icon": "fas fa-exclamation-circle",
+        "cmd_id": 1,
+        "class": "btn-danger"
+      },
+      {
+        "label": "Create backup log",
+        "icon": "fas fa-save",
+        "cmd_id": 2,
+        "class": "btn-primary"
+      },
+      {
+        "label": "Copy backup to tapes",
+        "icon": "fa-solid fa-upload",
+        "cmd_id": 3,
+        "class": "btn-warning"
+      },
+      {
+        "label": "Delete files from tapes",
+        "icon": "fa-solid fa-trash",
+        "cmd_id": 4,
+        "class": "btn-primary"
+      }
+    ]
+  },
+  "global_config": {
+    "howto_path": "../documentation/TIPS/howto.html",
+    "cblrep_405_406_path": "../documentation/cblrep_server405_406/index.html",
+    "cblrep_407_408_path": "../documentation/cblrep_server407_408/index.html"
+  }
+}
