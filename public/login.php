@@ -13,11 +13,6 @@ if (is_user_logged_in()) {
 
 $error = '';
 
-// Zpráva pro timeout
-if (isset($_GET['timeout']) && $_GET['timeout'] == 1) {
-    $error = "Your session has expired due to inactivity (240 minutes). Please log in again.";
-}
-
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = $_POST['username'];
     $password = $_POST['password'];
@@ -45,7 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Intermediate Monitoring Console - Login</title>
+    <title>Ime2 Monitoring Console - Login</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
     <link href="css/style.css" rel="stylesheet"> <!-- Externí styl -->
 </head>
@@ -54,7 +49,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <canvas id="matrix"></canvas>
 
     <div class="container-fluid d-flex flex-column align-items-center justify-content-center vh-100">
-        <!-- Nápis Intermediate Monitoring Console -->
+        <!-- Nápis Ime2 Monitoring Console -->
         <h1 class="text-white mb-5">INTERMEDIATE MONITORING CONSOLE</h1>
 
         <div class="login-card">
