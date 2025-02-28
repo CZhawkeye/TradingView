@@ -13,6 +13,11 @@ if (is_user_logged_in()) {
 
 $error = '';
 
+// Zpráva pro timeout
+if (isset($_GET['timeout']) && $_GET['timeout'] == 1) {
+    $error = "Your session has expired due to inactivity (240 minutes). Please log in again.";
+}
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = $_POST['username'];
     $password = $_POST['password'];
