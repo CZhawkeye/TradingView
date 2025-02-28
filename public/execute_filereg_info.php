@@ -1,4 +1,14 @@
 <?php
+// Přidáno pro kontrolu sessions
+session_start();
+require_once '../config/config.php';
+require_once '../includes/auth.php';
+
+// Kontrola, zda je uživatel přihlášen
+if (!is_user_logged_in()) {
+    echo "Session expired or user not logged in";
+    exit;
+}
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $ext_sys = $_POST['ext_sys'];
     $portal = $_POST['portal'];
