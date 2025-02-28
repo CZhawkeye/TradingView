@@ -15,6 +15,11 @@ $error = '';
 
 // Zpráva pro timeout
 if (isset($_GET['timeout']) && $_GET['timeout'] == 1) {
+    $error = "Vaše relace vypršela z důvodu neaktivity (240 minut). Přihlaste se prosím znovu.";
+}
+
+// Zpráva pro timeout
+if (isset($_GET['timeout']) && $_GET['timeout'] == 1) {
     $error = "Your session has expired due to inactivity (240 minutes). Please log in again.";
 }
 
