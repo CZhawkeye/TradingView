@@ -1,16 +1,4 @@
 <?php
-// Přidáno pro kontrolu sessions
-session_start();
-require_once '../config/config.php';
-require_once '../includes/auth.php';
-
-// Kontrola, zda je uživatel přihlášen
-if (!is_user_logged_in()) {
-    header('Content-Type: application/json');
-    echo json_encode(['error' => 'Uživatel není přihlášen nebo vypršela session']);
-    exit;
-}
-
 header('Content-Type: application/json');
 
 // Získání parametrů
