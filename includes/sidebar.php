@@ -96,19 +96,19 @@
                         <li class="nav-item">
                             <a class="nav-link" href="#" onclick="loadDocumentation('howto'); return false;">
                                 <i class="fas fa-lightbulb me-2"></i>
-                                ImE documentation tips
+                                ImE2 documentation tips
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="#" onclick="loadDocumentation('cblrep_405_406'); return false;">
                                 <i class="fas fa-project-diagram me-2"></i>
-                                CBLREP server405/server406
+                                CBLREP srvX405/srvX406
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="#" onclick="loadDocumentation('cblrep_407_408'); return false;">
                                 <i class="fas fa-project-diagram me-2"></i>
-                                CBLREP server407/server408
+                                CBLREP srvX407/srvX408
                             </a>
                         </li>
                     </ul>
