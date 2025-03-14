@@ -108,6 +108,30 @@ function loadMonitoringTool(tool) {
                 console.error('Error loading file registry information:', error);
                 contentDiv.innerHTML = 'Error loading file registry information.';
             });
+    } else if (tool === 'count_volume_analysis') {
+        updateTitle('Monitoring Tools - Count and Volume Analysis');
+        
+        try {
+            fetch('get_count_volume_analysis.php')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.text();
+                })
+                .then(data => {
+                    contentDiv.innerHTML = data;
+                    console.log('Count and Volume Analysis loaded, setting up form...');
+                    setupCountVolumeAnalysisForm();
+                })
+                .catch(error => {
+                    console.error('Error loading count and volume analysis:', error);
+                    contentDiv.innerHTML = '<div class="alert alert-danger">Error loading Count and Volume Analysis tool: ' + error.message + '</div>';
+                });
+        } catch (error) {
+            console.error('Exception in loadMonitoringTool:', error);
+            contentDiv.innerHTML = '<div class="alert alert-danger">An unexpected error occurred</div>';
+        }
     }
 
     contentDiv.style.display = 'block';
@@ -256,6 +280,380 @@ function setupFileregInfoForm() {
                 document.getElementById('fileregInfoResult').innerHTML = 'An error occurred while fetching the data.';
             });
         });
+    }
+}
+
+/**
+ * Bezpečné získání hodnoty z DOM elementu
+ * @param {string} id - ID elementu
+ * @param {string} defaultValue - Výchozí hodnota, pokud element neexistuje
+ * @return {string} Hodnota elementu nebo výchozí hodnota
+ */
+function safeGetElementValue(id, defaultValue = '') {
+    const element = document.getElementById(id);
+    return element ? element.value : defaultValue;
+}
+
+/**
+ * Bezpečné nastavení vlastnosti elementu
+ * @param {string} id - ID elementu
+ * @param {string} property - Název vlastnosti
+ * @param {any} value - Hodnota k nastavení
+ * @return {boolean} True pokud se operace zdařila, jinak false
+ */
+function safeSetElementProperty(id, property, value) {
+    const element = document.getElementById(id);
+    if (element) {
+        try {
+            element[property] = value;
+            return true;
+        } catch (e) {
+            console.error(`Error setting ${property} on element #${id}:`, e);
+            return false;
+        }
+    }
+    return false;
+}
+
+/**
+ * Funkce pro zobrazení chyby grafu
+ * @param {string} message - Chybová zpráva
+ */
+function showChartError(message) {
+    console.error('Chart error:', message);
+    
+    const chartData = document.getElementById('chartData');
+    if (chartData) {
+        chartData.innerHTML = `<div class="alert alert-danger">${message}</div>`;
+    }
+    
+    const resultDiv = document.getElementById('countVolumeAnalysisResult');
+    if (resultDiv) {
+        resultDiv.style.display = 'block';
+    }
+    
+    // Reset statistik
+    safeSetElementProperty('avgFiles', 'textContent', '-');
+    safeSetElementProperty('avgSize', 'textContent', '-');
+    safeSetElementProperty('totalDays', 'textContent', '-');
+}
+
+/**
+ * Funkce pro vykreslení grafu s ošetřením chyb
+ * @param {Object} chartData - Data pro vykreslení grafu
+ */
+function renderChart(chartData) {
+    try {
+        if (!chartData || !chartData.labels || !chartData.file_count || !chartData.kb_size) {
+            throw new Error('Invalid chart data format');
+        }
+        
+        const chartDiv = document.getElementById('chartData');
+        if (!chartDiv) {
+            throw new Error('Chart container element not found');
+        }
+        
+        chartDiv.innerHTML = '<canvas id="trendChart" width="100%" height="100%"></canvas>';
+        
+        const ctx = document.getElementById('trendChart');
+        if (!ctx) {
+            throw new Error('Canvas element not found after creation');
+        }
+        
+        // Kontrola, zda je Chart definován
+        if (typeof Chart === 'undefined') {
+            throw new Error('Chart.js library is not loaded');
+        }
+        
+        // Vytvoření grafu
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: chartData.labels,
+                datasets: [
+                    {
+                        label: 'Počet souborů',
+                        data: chartData.file_count,
+                        backgroundColor: 'rgba(153, 102, 255, 0.6)',
+                        borderColor: 'rgba(153, 102, 255, 1)',
+                        borderWidth: 1,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Velikost (KB)',
+                        data: chartData.kb_size,
+                        backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            maxRotation: 45,
+                            minRotation: 45,
+                            autoSkip: true,
+                            maxTicksLimit: 20
+                        },
+                        title: {
+                            display: true,
+                            text: 'Datum'
+                        }
+                    },
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Počet souborů'
+                        },
+                        beginAtZero: true
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Velikost (KB)'
+                        },
+                        beginAtZero: true,
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                label += context.parsed.y;
+                                if (context.dataset.label === 'Velikost (KB)') {
+                                    label += ' KB';
+                                }
+                                return label;
+                            }
+                        }
+                    },
+                    legend: {
+                        position: 'top'
+                    }
+                }
+            }
+        });
+    } catch (error) {
+        console.error('Error rendering chart:', error);
+        showChartError('Failed to render chart: ' + error.message);
+    }
+}
+
+/**
+ * Funkce pro nastavení formuláře Count and Volume Analysis
+ */
+function setupCountVolumeAnalysisForm() {
+    console.log('Setting up Count and Volume Analysis form...');
+    
+    try {
+        // Bezpečné získání DOM elementů
+        const form = document.getElementById('countVolumeAnalysisForm');
+        const resultDiv = document.getElementById('countVolumeAnalysisResult');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const resetBtn = document.getElementById('resetFormBtn');
+        const toggleFullscreenBtn = document.getElementById('toggleFullscreenBtn');
+        
+        // Kontrola, zda form existuje
+        if (!form) {
+            console.error('Form element not found');
+            return;
+        }
+        
+        // Nastavení event listeneru pro formulář
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            try {
+                // Kontrola existence potřebných DOM elementů
+                if (!resultDiv || !loadingIndicator) {
+                    throw new Error('Required DOM elements not found');
+                }
+                
+                // Skrýt předchozí výsledky a zobrazit indikátor načítání
+                resultDiv.style.display = 'none';
+                loadingIndicator.style.display = 'block';
+                
+                // Získání hodnot z formuláře s ošetřením neexistujících elementů
+                const ext_sys = safeGetElementValue('ext_sys');
+                const portal = safeGetElementValue('portal');
+                const start_date = safeGetElementValue('start_date');
+                const end_date = safeGetElementValue('end_date');
+                const group_by = safeGetElementValue('group_by', 'day');
+                
+                // Validace vstupů
+                if (!ext_sys || !portal || !start_date || !end_date) {
+                    throw new Error('Please fill in all required fields');
+                }
+                
+                // Aktualizace nadpisu
+                safeSetElementProperty('chartTitle', 'textContent', 
+                    `${ext_sys}/${portal} Analysis (${start_date} to ${end_date})`);
+                
+                // Vytvoření URL pro Flask API
+                const apiUrl = `execute_count_volume_analysis.php?ext_sys=${encodeURIComponent(ext_sys)}&portal=${encodeURIComponent(portal)}&start_date=${encodeURIComponent(start_date)}&end_date=${encodeURIComponent(end_date)}&group_by=${encodeURIComponent(group_by)}`;
+                
+                // Načtení dat
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Skrýt indikátor načítání
+                        if (loadingIndicator) {
+                            loadingIndicator.style.display = 'none';
+                        }
+                        
+                        if (!data || !data.success) {
+                            showChartError(data && data.error ? data.error : 'Unknown error occurred');
+                            return;
+                        }
+                        
+                        // Kontrola struktury dat
+                        if (!data.stats || !data.chart_data) {
+                            showChartError('Invalid data received from server');
+                            return;
+                        }
+                        
+                        // Zobrazení výsledku
+                        if (resultDiv) {
+                            resultDiv.style.display = 'block';
+                        }
+                        
+                        // Aktualizace statistik
+                        safeSetElementProperty('avgFiles', 'textContent', data.stats.avg_files);
+                        safeSetElementProperty('avgSize', 'textContent', data.stats.avg_size);
+                        safeSetElementProperty('totalDays', 'textContent', data.stats.total_days);
+                        
+                        // Vykreslení grafu
+                        renderChart(data.chart_data);
+                    })
+                    .catch(error => {
+                        if (loadingIndicator) {
+                            loadingIndicator.style.display = 'none';
+                        }
+                        showChartError('Error communicating with the server: ' + error.message);
+                    });
+            } catch (error) {
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'none';
+                }
+                showChartError('Error processing form: ' + error.message);
+            }
+        });
+        
+        // Reset formuláře
+        if (resetBtn && form && resultDiv) {
+            resetBtn.addEventListener('click', function() {
+                try {
+                    form.reset();
+                    resultDiv.style.display = 'none';
+                } catch (error) {
+                    console.error('Error resetting form:', error);
+                }
+            });
+        }
+        
+        // Přepínání na celou obrazovku
+        if (toggleFullscreenBtn) {
+            // Kontrola podpory Fullscreen API
+            const fullScreenSupported = document.documentElement.requestFullscreen || 
+                                        document.documentElement.mozRequestFullScreen || 
+                                        document.documentElement.webkitRequestFullscreen || 
+                                        document.documentElement.msRequestFullscreen;
+            
+            if (!fullScreenSupported) {
+                console.warn('Fullscreen API not supported in this browser');
+                // Skrýt tlačítko, pokud prohlížeč nepodporuje fullscreen
+                toggleFullscreenBtn.style.display = 'none';
+                return;
+            }
+            
+            toggleFullscreenBtn.addEventListener('click', function() {
+                try {
+                    const chartContainer = document.querySelector('.chart-container');
+                    if (!chartContainer) {
+                        throw new Error('Chart container not found');
+                    }
+                    
+                    if (!document.fullscreenElement && 
+                        !document.mozFullScreenElement && 
+                        !document.webkitFullscreenElement && 
+                        !document.msFullscreenElement) {
+                        // Přepnutí do fullscreen režimu s ošetřením různých prohlížečů
+                        if (chartContainer.requestFullscreen) {
+                            chartContainer.requestFullscreen();
+                        } else if (chartContainer.mozRequestFullScreen) { // Firefox
+                            chartContainer.mozRequestFullScreen();
+                        } else if (chartContainer.webkitRequestFullscreen) { // Chrome, Safari, Opera
+                            chartContainer.webkitRequestFullscreen();
+                        } else if (chartContainer.msRequestFullscreen) { // IE/Edge
+                            chartContainer.msRequestFullscreen();
+                        }
+                        toggleFullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+                    } else {
+                        // Ukončení fullscreen režimu
+                        if (document.exitFullscreen) {
+                            document.exitFullscreen();
+                        } else if (document.mozCancelFullScreen) {
+                            document.mozCancelFullScreen();
+                        } else if (document.webkitExitFullscreen) {
+                            document.webkitExitFullscreen();
+                        } else if (document.msExitFullscreen) {
+                            document.msExitFullscreen();
+                        }
+                        toggleFullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+                    }
+                } catch (error) {
+                    console.error('Error toggling fullscreen:', error);
+                }
+            });
+            
+            // Přidání event listeneru pro změnu fullscreen stavu
+            document.addEventListener('fullscreenchange', updateFullscreenButtonIcon);
+            document.addEventListener('mozfullscreenchange', updateFullscreenButtonIcon);
+            document.addEventListener('webkitfullscreenchange', updateFullscreenButtonIcon);
+            document.addEventListener('MSFullscreenChange', updateFullscreenButtonIcon);
+            
+            function updateFullscreenButtonIcon() {
+                if (document.fullscreenElement || 
+                    document.mozFullScreenElement || 
+                    document.webkitFullscreenElement || 
+                    document.msFullscreenElement) {
+                    toggleFullscreenBtn.innerHTML = '<i class="fas fa-compress"></i>';
+                } else {
+                    toggleFullscreenBtn.innerHTML = '<i class="fas fa-expand"></i>';
+                }
+            }
+        }
+        
+        console.log('Count and Volume Analysis form setup complete');
+    } catch (error) {
+        console.error('Error in setupCountVolumeAnalysisForm:', error);
     }
 }
 

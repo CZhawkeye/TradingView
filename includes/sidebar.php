@@ -77,12 +77,12 @@
                                 Monitoring ITO logs
                             </a>
                         </li>
-						<li class="nav-item">
-							<a class="nav-link" href="#" onclick="loadMonitoringTool('count_volume_analysis'); return false;">
-								<i class="fas fa-chart-bar me-2"></i>
-								Count and Volume Analysis
-							</a>
-						</li>
+                        <li class="nav-item">
+                	    <a class="nav-link" href="#" onclick="loadMonitoringTool('count_volume_analysis'); return false;">
+                    	        <i class="fas fa-chart-bar me-2"></i>
+                                Count and Volume Analysis
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </li>
