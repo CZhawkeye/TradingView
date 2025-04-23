@@ -83,6 +83,12 @@
                                 Count and Volume Analysis
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="loadMonitoringTool('portal_heatmap'); return false;">
+                                <i class="fa-solid fa-heart-crack me-2"></i>
+                                Heatmap Portals
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </li>
