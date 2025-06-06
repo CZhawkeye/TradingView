@@ -57,6 +57,181 @@ function loadDocumentation(docType) {
         });
 }
 
+/**
+ * Načte a zobrazí heatmapu portálů
+ */
+function loadPortalHeatmap() {
+    console.log('Loading portal heatmap...');
+    
+    const referenceDate = document.getElementById('referenceDate');
+    const refreshButton = document.getElementById('refreshHeatmap');
+    const loadingIndicator = document.getElementById('loadingHeatmap');
+    const heatmapContainer = document.getElementById('heatmapContainer');
+    
+    // Pokud nejsou nalezeny potřebné elementy, ukončit
+    if (!referenceDate || !refreshButton || !loadingIndicator || !heatmapContainer) {
+        console.error('Required elements not found for portal heatmap');
+        return;
+    }
+    
+    // Nastavení event listeneru pro tlačítko aktualizace
+    refreshButton.addEventListener('click', () => {
+        generateHeatmap(referenceDate.value);
+    });
+    
+    // Funkce pro generování heatmapy
+    function generateHeatmap(date) {
+        console.log(`Generating heatmap for date: ${date}`);
+        
+        // Zobrazení loadingu
+        loadingIndicator.style.display = 'block';
+        heatmapContainer.innerHTML = '';
+        
+        // Volání API pro získání dat heatmapy
+        fetch(`generate_portal_heatmap.php?date=${encodeURIComponent(date)}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Received heatmap data:', data);
+                
+                // Skrytí loadingu
+                loadingIndicator.style.display = 'none';
+                
+                // Pokud nejsou data, zobrazit chybu
+                if (!data || !data.systems || Object.keys(data.systems).length === 0) {
+                    heatmapContainer.innerHTML = '<div class="alert alert-warning">Žádná data k zobrazení pro zadané datum.</div>';
+                    return;
+                }
+                
+                // Vykreslení heatmapy
+                renderHeatmap(data);
+            })
+            .catch(error => {
+                console.error('Error loading heatmap data:', error);
+                loadingIndicator.style.display = 'none';
+                heatmapContainer.innerHTML = `<div class="alert alert-danger">Chyba při načítání dat heatmapy: ${error.message}</div>`;
+            });
+    }
+    
+    // Funkce pro vykreslení heatmapy z dat
+    function renderHeatmap(data) {
+        // Seřazení systémů podle názvu
+        const sortedSystems = Object.keys(data.systems).sort();
+        
+        // Pro každý systém vytvoříme sekci
+        sortedSystems.forEach(system => {
+            const portals = data.systems[system];
+            if (!portals || portals.length === 0) return;
+            
+            // Vytvoření sekce pro systém
+            const sectionDiv = document.createElement('div');
+            sectionDiv.className = 'heatmap-section';
+            
+            // Nadpis sekce
+            const headingDiv = document.createElement('div');
+            headingDiv.className = 'heatmap-heading';
+            headingDiv.textContent = `${system} (${portals.length} portals)`;
+            sectionDiv.appendChild(headingDiv);
+            
+            // Grid pro portály
+            const gridDiv = document.createElement('div');
+            gridDiv.className = 'heatmap-grid';
+            
+            // Seřazení portálů podle míry změny (absolutní hodnota)
+            portals.sort((a, b) => Math.abs(b.change_percent) - Math.abs(a.change_percent));
+            
+            // Vykreslení portálů
+            portals.forEach(portal => {
+                const portalBox = document.createElement('div');
+                portalBox.className = 'portal-box';
+                
+                let bgColor;
+                let changePercent = portal.change_percent;
+
+                if (changePercent < -60 || changePercent > 60) {
+                    bgColor = '#dc3545'; // Červená (výrazná odchylka)
+                } else if (changePercent < -35 || changePercent > 35) {
+                    bgColor = '#ffc107'; // Žlutá (mírná odchylka)
+                } else {
+                    bgColor = '#28a745'; // Zelená (normální objem)
+                }
+
+                portalBox.style.backgroundColor = bgColor;
+                
+                // Obsah boxu
+                portalBox.innerHTML = `
+    		    <div class="portal-name" title="${portal.portal}">${portal.portal}</div>
+    		    <div class="portal-data">
+        	        <div class="data-row">
+            	            <span>${portal.files} souborů</span>
+            	            <span>${portal.file_change_percent > 0 ? '+' : ''}${portal.file_change_percent.toFixed(1)}%</span>
+        	        </div>
+        	        <div class="data-row">
+            		    <span>${formatBytes(portal.volume)}</span>
+            		    <span>${portal.volume_change_percent > 0 ? '+' : ''}${portal.volume_change_percent.toFixed(1)}%</span>
+        	        </div>
+    		    </div>
+		`;
+                
+                // Event listener pro kliknutí na portál
+                portalBox.addEventListener('click', () => {
+                    openPortalAnalysis(system, portal.portal);
+                });
+                
+                gridDiv.appendChild(portalBox);
+            });
+            
+            sectionDiv.appendChild(gridDiv);
+            heatmapContainer.appendChild(sectionDiv);
+        });
+    }
+    
+    // Funkce pro otevření analýzy portálu
+    function openPortalAnalysis(system, portal) {
+        console.log(`Opening analysis for ${system}/${portal}`);
+        
+        // Přepnutí na Count and Volume Analysis
+        loadMonitoringTool('count_volume_analysis');
+        
+        // Krátké zpoždění pro načtení formuláře
+        setTimeout(() => {
+            // Nastavení hodnot formuláře
+            document.getElementById('ext_sys').value = system;
+            document.getElementById('portal').value = portal;
+            
+            // Odeslání formuláře
+            const form = document.getElementById('countVolumeAnalysisForm');
+            if (form) {
+                form.dispatchEvent(new Event('submit'));
+            }
+        }, 500);
+    }
+    
+    // Iniciální načtení heatmapy s aktuálním datem
+    generateHeatmap(referenceDate.value);
+}
+
+
+/**
+ * Převede bajty na čitelný formát s vhodnou jednotkou
+ * @param {number} bytes - Počet bajtů
+ * @return {string} Formátovaný řetězec s jednotkou
+ */
+function formatBytes(bytes) {
+    if (bytes === 0) return '0 B';
+    
+    const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(1024));
+    
+    // Zaokrouhlení na 2 desetinná místa a odstranění nul na konci
+    return parseFloat((bytes / Math.pow(1024, i)).toFixed(2)) + ' ' + units[i];
+}
+
+
 function loadMonitoringTool(tool) {
     console.log('Loading monitoring tool:', tool);
     clearContent();
@@ -64,8 +239,21 @@ function loadMonitoringTool(tool) {
     stopRefresh();
 
     const contentDiv = document.getElementById('monitoring-tool-content');
-
-    if (tool === 'ito_logs') {
+    
+    if (tool === 'portal_heatmap') {
+        updateTitle('Monitoring Tools - Portals Heatmap');
+        
+        fetch('get_portal_heatmap.php')
+            .then(response => response.text())
+            .then(data => {
+                contentDiv.innerHTML = data;
+                loadPortalHeatmap();
+            })
+            .catch(error => {
+                console.error('Error loading portal heatmap:', error);
+                contentDiv.innerHTML = '<div class="alert alert-danger">Error loading Portal Heatmap: ' + error.message + '</div>';
+            });
+    } else if (tool === 'ito_logs') {
         updateTitle('Monitoring - ITO Logs');
 
         const refreshControlsDiv = document.createElement('div');
@@ -130,6 +318,46 @@ function loadMonitoringTool(tool) {
                 });
         } catch (error) {
             console.error('Exception in loadMonitoringTool:', error);
+            contentDiv.innerHTML = '<div class="alert alert-danger">An unexpected error occurred</div>';
+        }
+    } else if (tool === 'mediation_visualizer') {
+        updateTitle('Monitoring Tools - Automatic Mediation Visualizer');
+    
+        try {
+            fetch('get_mediation_visualizer.php')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.text();
+                })
+                .then(data => {
+                    contentDiv.innerHTML = data;
+                    console.log('Mediation Visualizer loaded');
+                
+                    // Vložení JavaScriptu pro vizualizér
+                    const scriptElement = document.createElement('script');
+                    scriptElement.src = 'js/mediation_visualizer.js';
+                    scriptElement.onload = function() {
+                        console.log('Mediation Visualizer JS loaded, initializing...');
+                        if (typeof window.initMediationVisualizer === 'function') {
+                            window.initMediationVisualizer();
+                        } else {
+                            console.error('Mediation Visualizer initialization function not found');
+                        }
+                    };
+                    scriptElement.onerror = function() {
+                        console.error('Failed to load Mediation Visualizer JS file');
+                        contentDiv.innerHTML += '<div class="alert alert-danger">Error loading Mediation Visualizer: JavaScript file not found</div>';
+                    };
+                    document.body.appendChild(scriptElement);
+                })
+                .catch(error => {
+                    console.error('Error loading mediation visualizer:', error);
+                    contentDiv.innerHTML = '<div class="alert alert-danger">Error loading Mediation Visualizer tool: ' + error.message + '</div>';
+                });
+        } catch (error) {
+            console.error('Exception in loadMonitoringTool (mediation_visualizer):', error);
             contentDiv.innerHTML = '<div class="alert alert-danger">An unexpected error occurred</div>';
         }
     }
@@ -365,6 +593,10 @@ function renderChart(chartData) {
             throw new Error('Chart.js library is not loaded');
         }
         
+        // Získání jednotky velikosti z dat - KRITICKÁ ZMĚNA
+        const sizeUnit = chartData.stats && chartData.stats.size_unit ? chartData.stats.size_unit : 'B';
+        console.log("Using size unit from server:", sizeUnit);
+        
         // Vytvoření grafu
         new Chart(ctx, {
             type: 'bar',
@@ -380,7 +612,7 @@ function renderChart(chartData) {
                         yAxisID: 'y'
                     },
                     {
-                        label: 'Velikost (KB)',
+                        label: `Velikost (${sizeUnit})`, // Dynamické určení jednotky
                         data: chartData.kb_size,
                         backgroundColor: 'rgba(75, 192, 192, 0.6)',
                         borderColor: 'rgba(75, 192, 192, 1)',
@@ -425,7 +657,7 @@ function renderChart(chartData) {
                         position: 'right',
                         title: {
                             display: true,
-                            text: 'Velikost (KB)'
+                            text: `Velikost (${sizeUnit})` // Dynamické určení jednotky
                         },
                         beginAtZero: true,
                         grid: {
@@ -434,25 +666,61 @@ function renderChart(chartData) {
                     }
                 },
                 plugins: {
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) {
-                                let label = context.dataset.label || '';
-                                if (label) {
-                                    label += ': ';
-                                }
-                                label += context.parsed.y;
-                                if (context.dataset.label === 'Velikost (KB)') {
-                                    label += ' KB';
-                                }
-                                return label;
-                            }
-                        }
-                    },
-                    legend: {
-                        position: 'top'
-                    }
-                }
+    		    tooltip: {
+        	        callbacks: {
+            		    title: function(tooltipItems) {
+                		if (tooltipItems.length > 0) {
+                    		    // Získání datumu z labelu
+                    		    const datum = tooltipItems[0].label;
+                    
+                    		    // Převod datumu na objekt Date
+                    		    // Předpokládá se formát datumu "YYYY-MM-DD" nebo podobný
+                    		    const dateParts = datum.split('-');
+                    		    let dateObj;
+                    
+                    		    if (dateParts.length >= 3) {
+                        	        // Pro formát YYYY-MM-DD
+                        		dateObj = new Date(dateParts[0], dateParts[1] - 1, dateParts[2]);
+                    		    } else {
+                        		// Pokud datum není v očekávaném formátu, zkusíme přímé parsování
+                        		dateObj = new Date(datum);
+                    		    }
+                    
+                    		    // Ověření, zda je datum platné
+                    		    if (isNaN(dateObj.getTime())) {
+                        	        return datum; // Vrátíme původní datum v případě neplatného data
+                    		    }
+                    
+                    		    // Pole českých názvů dnů v týdnu
+                    		    const dnyVTydnu = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
+                    
+                    		    // Získání dne v týdnu
+                    		    const denVTydnu = dnyVTydnu[dateObj.getDay()];
+                    
+                    		    // Vrácení datumu s dnem v týdnu
+                    		    return `${datum} (${denVTydnu})`;
+                		}	
+                		return '';
+            		    },
+            		    label: function(context) {
+                		let label = context.dataset.label || '';
+                		if (label) {
+                    		    label += ': ';
+                		}	
+                		label += context.parsed.y;
+
+                	        // Přidání správné jednotky k hodnotě velikosti
+                		if (context.datasetIndex === 1) { // Index datasetu s velikostí je 1
+                    		    label += ` ${sizeUnit}`;
+                		}	
+                		return label;
+            		    }
+        	        }
+    		    },
+    		    legend: {
+        		position: 'top'
+    		    }
+		}
             }
         });
     } catch (error) {
@@ -514,6 +782,8 @@ function setupCountVolumeAnalysisForm() {
                 // Vytvoření URL pro Flask API
                 const apiUrl = `execute_count_volume_analysis.php?ext_sys=${encodeURIComponent(ext_sys)}&portal=${encodeURIComponent(portal)}&start_date=${encodeURIComponent(start_date)}&end_date=${encodeURIComponent(end_date)}&group_by=${encodeURIComponent(group_by)}`;
                 
+                console.log('Requesting data from API:', apiUrl);
+                
                 // Načtení dat
                 fetch(apiUrl)
                     .then(response => {
@@ -523,6 +793,8 @@ function setupCountVolumeAnalysisForm() {
                         return response.json();
                     })
                     .then(data => {
+                        console.log('Received data from API:', data);
+                        
                         // Skrýt indikátor načítání
                         if (loadingIndicator) {
                             loadingIndicator.style.display = 'none';
@@ -544,13 +816,24 @@ function setupCountVolumeAnalysisForm() {
                             resultDiv.style.display = 'block';
                         }
                         
-                        // Aktualizace statistik
+                        // Ověření existence size_unit v datech
+                        const sizeUnit = data.stats.size_unit || 'B';
+                        console.log("Stats data:", data.stats);
+                        console.log("Using size unit for stats:", sizeUnit);
+                        
+                        // Aktualizace statistik s jednotkou velikosti
                         safeSetElementProperty('avgFiles', 'textContent', data.stats.avg_files);
-                        safeSetElementProperty('avgSize', 'textContent', data.stats.avg_size);
+                        safeSetElementProperty('avgSize', 'textContent', `${data.stats.avg_size} ${sizeUnit}`);
+			safeSetElementProperty('avgSizeLabel', 'textContent', `Average Size (${sizeUnit})`);
                         safeSetElementProperty('totalDays', 'textContent', data.stats.total_days);
                         
-                        // Vykreslení grafu
-                        renderChart(data.chart_data);
+                        // Vykreslení grafu s kompletními daty včetně statistik
+                        renderChart({
+                            labels: data.chart_data.labels,
+                            file_count: data.chart_data.file_count,
+                            kb_size: data.chart_data.kb_size,
+                            stats: data.stats  // Předáváme stats pro určení jednotky
+                        });
                     })
                     .catch(error => {
                         if (loadingIndicator) {
