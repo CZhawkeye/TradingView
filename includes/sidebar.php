@@ -89,6 +89,12 @@
                                 Heatmap Portals
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="loadMonitoringTool('mediation_visualizer'); return false;">
+                                <i class="fas fa-project-diagram me-2"></i>
+        			Automatic mediation visualizer
+    			    </a>
+			</li>
                     </ul>
                 </div>
             </li>
@@ -102,19 +108,19 @@
                         <li class="nav-item">
                             <a class="nav-link" href="#" onclick="loadDocumentation('howto'); return false;">
                                 <i class="fas fa-lightbulb me-2"></i>
-                                ImE2 documentation tips
+                                IntermediatE documentation tips
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="#" onclick="loadDocumentation('cblrep_405_406'); return false;">
                                 <i class="fas fa-project-diagram me-2"></i>
-                                CBLREP srvX405/srvX406
+                                CBLREP lximb405/lximb406
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="#" onclick="loadDocumentation('cblrep_407_408'); return false;">
                                 <i class="fas fa-project-diagram me-2"></i>
-                                CBLREP srvX407/srvX408
+                                CBLREP lximb407/lximb408
                             </a>
                         </li>
                     </ul>
@@ -128,13 +134,13 @@
                 <div class="collapse" id="emergencySubmenu">
                     <ul class="nav flex-column ms-3">
                         <li class="nav-item">
-                            <a class="nav-link" href="https://abc.com">
+                            <a class="nav-link" href="https://ordosd.cz.o2/OSD/view/OrdoReport_Show/StandbyDuty_overview/?viewId=c2roz" target="_blank">
                                 <i class="fas fa-phone-alt me-2"></i>
                                 IT on call teams
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="http://def.com" target="_blank">
+                            <a class="nav-link" href="http://nmcbot.cz.o2/ntnmc/emergency/pohotovost_ss_tac.php" target="_blank">
                                 <i class="fas fa-network-wired me-2"></i>
                                 Network on call teams
                             </a>
