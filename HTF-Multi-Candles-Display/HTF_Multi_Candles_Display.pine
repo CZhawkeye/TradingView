@@ -1,0 +1,261 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © CZtrading1976
+
+//@version=5
+indicator("HTF Multi Candles Display", overlay=true)
+
+// Input parameters
+htfInput = input.string("D", "Higher Timeframe", options=["1", "2", "3", "4", "5", "6", "10", "15", "30", "45", "60", "90", "120", "180", "240", "D", "2D", "W", "2W", "M"])
+numCandles = input.int(1, "Number of Candles to Display", minval=1, maxval=8)
+offset = input.int(11, "Offset from Right Edge", minval=11, maxval=100)
+showWicks = input.bool(true, "Show Wicks")
+bullColor = input.color(color.rgb(0, 255, 32), "Bull Candle Color")
+bearColor = input.color(color.rgb(0, 0, 0), "Bear Candle Color")
+candleWidth = input.int(4, "Candle Width", minval=4, maxval=10, step=2)
+wickColor = input.color(color.rgb(128, 128, 128), "Wick Color")
+borderColor = input.color(color.rgb(64, 64, 64), "Candle Border Color")
+showVerticalLines = input.bool(true, "Show Vertical Lines")
+verticalLineColor = input.color(color.rgb(128, 128, 128, 50), "Vertical Line Color")
+verticalLineWidth = input.int(1, "Vertical Line Width", minval=1, maxval=5)
+verticalLineStyle = input.string("Dashed", "Vertical Line Style", options=["Solid", "Dashed", "Dotted"])
+timeLabelFontSize = input.string("Small", "Time Label Font Size", options=["Tiny", "Small", "Normal", "Large", "Huge"])
+
+// Assign the higher timeframe input to a variable
+tf = htfInput
+
+// Function to convert timeframe string to minutes, including sub-minute timeframes
+tfToMinutes(timeframe) =>
+    if timeframe == "1S"
+        1.0 / 60.0
+    else if timeframe == "5S"
+        5.0 / 60.0
+    else if timeframe == "15S"
+        15.0 / 60.0
+    else if timeframe == "30S"
+        30.0 / 60.0
+    else if timeframe == "1"
+        1
+    else if timeframe == "2"
+        2
+    else if timeframe == "3"
+        3
+    else if timeframe == "4"
+        4
+    else if timeframe == "5"
+        5
+    else if timeframe == "6"
+        6
+    else if timeframe == "10"
+        10
+    else if timeframe == "15"
+        15
+    else if timeframe == "30"
+        30
+    else if timeframe == "45"
+        45
+    else if timeframe == "60"
+        60
+    else if timeframe == "90"
+        90
+    else if timeframe == "120"
+        120
+    else if timeframe == "180"
+        180
+    else if timeframe == "240"
+        240
+    else if timeframe == "D"
+        1440
+    else if timeframe == "2D"
+        2880
+    else if timeframe == "W"
+        10080
+    else if timeframe == "2W"
+        20160
+    else if timeframe == "M"
+        43200
+    else
+        int(str.tonumber(timeframe))
+
+// Variables to track changes in timeframe and input
+var string prevTimeframe = timeframe.period
+var string prevHtfInput = htfInput
+var float chartTfMinutes = tfToMinutes(timeframe.period)
+var float inputTfMinutes = tfToMinutes(htfInput)
+var bool shouldDrawCandles = chartTfMinutes <= inputTfMinutes
+
+// Check if timeframe or input has changed
+if prevTimeframe != timeframe.period or prevHtfInput != htfInput
+    chartTfMinutes := tfToMinutes(timeframe.period)
+    inputTfMinutes := tfToMinutes(htfInput)
+    shouldDrawCandles := chartTfMinutes <= inputTfMinutes
+    prevTimeframe := timeframe.period
+    prevHtfInput := htfInput
+
+// Function to get higher timeframe data
+get_htf_data() =>
+    o0 = request.security(syminfo.tickerid, tf, open[0])
+    h0 = request.security(syminfo.tickerid, tf, high[0])
+    l0 = request.security(syminfo.tickerid, tf, low[0])
+    c0 = request.security(syminfo.tickerid, tf, close[0])
+    t0 = request.security(syminfo.tickerid, tf, time[0])
+    o1 = request.security(syminfo.tickerid, tf, open[1])
+    h1 = request.security(syminfo.tickerid, tf, high[1])
+    l1 = request.security(syminfo.tickerid, tf, low[1])
+    c1 = request.security(syminfo.tickerid, tf, close[1])
+    t1 = request.security(syminfo.tickerid, tf, time[1])
+    o2 = request.security(syminfo.tickerid, tf, open[2])
+    h2 = request.security(syminfo.tickerid, tf, high[2])
+    l2 = request.security(syminfo.tickerid, tf, low[2])
+    c2 = request.security(syminfo.tickerid, tf, close[2])
+    t2 = request.security(syminfo.tickerid, tf, time[2])
+    o3 = request.security(syminfo.tickerid, tf, open[3])
+    h3 = request.security(syminfo.tickerid, tf, high[3])
+    l3 = request.security(syminfo.tickerid, tf, low[3])
+    c3 = request.security(syminfo.tickerid, tf, close[3])
+    t3 = request.security(syminfo.tickerid, tf, time[3])
+    o4 = request.security(syminfo.tickerid, tf, open[4])
+    h4 = request.security(syminfo.tickerid, tf, high[4])
+    l4 = request.security(syminfo.tickerid, tf, low[4])
+    c4 = request.security(syminfo.tickerid, tf, close[4])
+    t4 = request.security(syminfo.tickerid, tf, time[4])
+    o5 = request.security(syminfo.tickerid, tf, open[5])
+    h5 = request.security(syminfo.tickerid, tf, high[5])
+    l5 = request.security(syminfo.tickerid, tf, low[5])
+    c5 = request.security(syminfo.tickerid, tf, close[5])
+    t5 = request.security(syminfo.tickerid, tf, time[5])
+    o6 = request.security(syminfo.tickerid, tf, open[6])
+    h6 = request.security(syminfo.tickerid, tf, high[6])
+    l6 = request.security(syminfo.tickerid, tf, low[6])
+    c6 = request.security(syminfo.tickerid, tf, close[6])
+    t6 = request.security(syminfo.tickerid, tf, time[6])
+    o7 = request.security(syminfo.tickerid, tf, open[7])
+    h7 = request.security(syminfo.tickerid, tf, high[7])
+    l7 = request.security(syminfo.tickerid, tf, low[7])
+    c7 = request.security(syminfo.tickerid, tf, close[7])
+    t7 = request.security(syminfo.tickerid, tf, time[7])
+    [o0, h0, l0, c0, t0, o1, h1, l1, c1, t1, o2, h2, l2, c2, t2, o3, h3, l3, c3, t3, o4, h4, l4, c4, t4, o5, h5, l5, c5, t5, o6, h6, l6, c6, t6, o7, h7, l7, c7, t7]
+
+// Get higher timeframe data
+[o0, h0, l0, c0, t0, o1, h1, l1, c1, t1, o2, h2, l2, c2, t2, o3, h3, l3, c3, t3, o4, h4, l4, c4, t4, o5, h5, l5, c5, t5, o6, h6, l6, c6, t6, o7, h7, l7, c7, t7] = get_htf_data()
+
+// Arrays to store drawing objects
+var candleBodies = array.new<box>()
+var wickHighs = array.new<line>()
+var wickLows = array.new<line>()
+var timeLabels = array.new<label>()
+var verticalLines = array.new<line>()
+ 
+// Function to get month name from month number
+getMonthName(m) =>
+    switch m
+        1 => "January"
+        2 => "February"
+        3 => "March"
+        4 => "April"
+        5 => "May"
+        6 => "June"
+        7 => "July"
+        8 => "August"
+        9 => "September"
+        10 => "October"
+        11 => "November"
+        12 => "December"
+        => "Unknown"
+
+// Function to get previous month
+getPreviousMonth(currentMonth, monthsBack) =>
+    int previousMonth = ((currentMonth - 1 - monthsBack) % 12 + 12) % 12 + 1
+    previousMonth
+
+// Get current month and month name
+currentMonth = month(time_close, syminfo.timezone)
+currentMonthName = getMonthName(currentMonth)
+
+// Function to convert string input to label size
+getLabelSize(size) =>
+    switch size
+        "Tiny" => size.tiny
+        "Small" => size.small
+        "Normal" => size.normal
+        "Large" => size.large
+        "Huge" => size.huge
+        => size.auto  // Default case
+
+// Main drawing logic
+if barstate.islast
+    // Clear previous drawings
+    while array.size(candleBodies) > 0
+        box.delete(array.pop(candleBodies))
+    while array.size(wickHighs) > 0
+        line.delete(array.pop(wickHighs))
+    while array.size(wickLows) > 0
+        line.delete(array.pop(wickLows))
+    while array.size(timeLabels) > 0
+        label.delete(array.pop(timeLabels))
+    while array.size(verticalLines) > 0
+        line.delete(array.pop(verticalLines))
+
+    // Draw vertical lines
+    if showVerticalLines
+        line_style = switch verticalLineStyle
+            "Solid" => line.style_solid
+            "Dashed" => line.style_dashed
+            "Dotted" => line.style_dotted
+
+        for i = 0 to (numCandles - 1)
+            htf_time = i == 0 ? t0 : i == 1 ? t1 : i == 2 ? t2 : i == 3 ? t3 : i == 4 ? t4 : i == 5 ? t5 : i == 6 ? t6 : t7
+            vertLine = line.new(x1=htf_time, y1=0, x2=htf_time, y2=100000, color=verticalLineColor, width=verticalLineWidth, style=line_style, xloc=xloc.bar_time)
+            array.push(verticalLines, vertLine)
+
+    // Draw candles if the chart timeframe is less than or equal to the input timeframe
+    if shouldDrawCandles
+        for i = 0 to (numCandles - 1)
+            htf_open = i == 0 ? o0 : i == 1 ? o1 : i == 2 ? o2 : i == 3 ? o3 : i == 4 ? o4 : i == 5 ? o5 : i == 6 ? o6 : o7
+            htf_high = i == 0 ? h0 : i == 1 ? h1 : i == 2 ? h2 : i == 3 ? h3 : i == 4 ? h4 : i == 5 ? h5 : i == 6 ? h6 : h7
+            htf_low = i == 0 ? l0 : i == 1 ? l1 : i == 2 ? l2 : i == 3 ? l3 : i == 4 ? l4 : i == 5 ? l5 : i == 6 ? l6 : l7
+            htf_close = i == 0 ? c0 : i == 1 ? c1 : i == 2 ? c2 : i == 3 ? c3 : i == 4 ? c4 : i == 5 ? c5 : i == 6 ? c6 : c7
+            htf_time = i == 0 ? t0 : i == 1 ? t1 : i == 2 ? t2 : i == 3 ? t3 : i == 4 ? t4 : i == 5 ? t5 : i == 6 ? t6 : t7
+            
+            // Calculate bar indices for candle positioning
+            int max_future_bars = 490  // Small buffer
+            int bar_index_right = math.min(bar_index + max_future_bars, math.floor(bar_index + offset + (numCandles - 1 - i) * (candleWidth * 1.5)))
+            int bar_index_left = math.max(bar_index, math.floor(bar_index_right - candleWidth))
+            
+            // Calculate candle body
+            float body_top = math.max(htf_open, htf_close)
+            float body_bottom = math.min(htf_open, htf_close)
+            
+            // Determine candle color
+            color candle_color = htf_close >= htf_open ? bullColor : bearColor
+            
+            // Draw candle body
+            array.push(candleBodies, box.new(left=bar_index_left, top=body_top, right=bar_index_right, bottom=body_bottom, bgcolor=candle_color, border_color=borderColor))
+            
+            // Calculate wick position
+            int wick_x = math.round((bar_index_left + bar_index_right) / 2)
+            
+            // Draw wicks if enabled
+            if showWicks
+                array.push(wickHighs, line.new(x1=wick_x, y1=htf_high, x2=wick_x, y2=body_top, color=wickColor, width=1))
+                array.push(wickLows, line.new(x1=wick_x, y1=body_bottom, x2=wick_x, y2=htf_low, color=wickColor, width=1))
+            
+            // Create time labels
+            string timeString = ""
+            if tf == "M"
+                timeString := i == 0 ? currentMonthName : getMonthName(getPreviousMonth(currentMonth, i))
+            else if tf == "D" or tf == "2D" or tf == "W" or tf == "2W"
+                dayOfWeek = dayofweek(htf_time, "America/New_York")
+                timeString := dayOfWeek == 1 ? "Mon" :
+                              dayOfWeek == 2 ? "Tue" :
+                              dayOfWeek == 3 ? "Wed" :
+                              dayOfWeek == 4 ? "Thu" :
+                              dayOfWeek == 5 ? "Fri" :
+                              dayOfWeek == 6 ? "Sat" : "Sun"
+            else
+                h = hour(htf_time, "America/New_York")
+                m = minute(htf_time, "America/New_York")
+                timeString := str.format("{0}:{1}", h < 10 ? "0" + str.tostring(h) : str.tostring(h), m < 10 ? "0" + str.tostring(m) : str.tostring(m))
+            
+            // Add time label with user-defined font size and timeframe
+            labelText = timeString + "\n" + tf
+            array.push(timeLabels, label.new(x=wick_x, y=htf_low, text=labelText, color=color.new(color.white, 100), textcolor=color.gray, style=label.style_label_up, size=getLabelSize(timeLabelFontSize)))
